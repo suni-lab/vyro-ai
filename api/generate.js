@@ -5,11 +5,11 @@ export default async function handler(req, res) {
     });
   }
 
-  const apiKey = process.env.VAIDEO_API_KEY;
+  const apiKey = process.env.RUNWAYML_API_SECRET;
 
   if (!apiKey) {
     return res.status(500).json({
-      error: "Vaideo API key is not configured."
+      error: "Runway API key is not configured."
     });
   }
 
@@ -20,9 +20,7 @@ export default async function handler(req, res) {
       durationSec,
       duration_sec,
       aspectRatio,
-      aspect_ratio,
-      voice,
-      style
+      aspect_ratio
     } = req.body || {};
 
     if (
@@ -40,55 +38,67 @@ export default async function handler(req, res) {
 
     if (
       !Number.isInteger(videoDuration) ||
-      videoDuration < 6 ||
-      videoDuration > 300
+      videoDuration < 3 ||
+      videoDuration > 20
     ) {
       return res.status(400).json({
-        error: "Video duration must be between 6 and 300 seconds."
+        error: "Runway Kling 4 Flash supports clips from 3 to 20 seconds."
       });
     }
 
-    const ratio = aspectRatio || aspect_ratio || "9:16";
+    const requestedRatio =
+      aspectRatio || aspect_ratio || "9:16";
 
-    if (!["9:16", "16:9"].includes(ratio)) {
+    const ratioMap = {
+      "9:16": "720:1280",
+      "16:9": "1280:720"
+    };
+
+    if (!ratioMap[requestedRatio]) {
       return res.status(400).json({
         error: "Invalid video aspect ratio."
       });
     }
 
-    const payload = {
-      prompt: prompt.trim(),
-      duration_sec: videoDuration,
-      aspect_ratio: ratio,
-      language: "en",
-      style: style || "cinematic",
-      subtitles: true,
-      ai_images: false
-    };
-
-    if (voice) {
-      payload.voice = voice;
-    }
+    const promptText =
+      `${prompt.trim()}. ` +
+      "Create genuine continuous animated video, not a still image or slideshow. " +
+      "Show visible character movement, natural actions, moving environments, " +
+      "and cinematic camera motion. " +
+      "Use synchronized environmental audio, sound effects, and suitable background audio where supported.";
 
     const response = await fetch(
-      "https://app2.vaideo.org/api/v1/videos",
+      "https://api.dev.runwayml.com/v1/text_to_video",
       {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${apiKey}`,
+          "X-Runway-Version": "2024-11-06",
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          model: "kling_4_flash",
+          promptText: promptText.slice(0, 1000),
+          duration: videoDuration,
+          ratio: ratioMap[requestedRatio]
+        })
       }
     );
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Vaideo API error:", response.status, data);
+      console.error(
+        "Runway generation error:",
+        response.status,
+        data
+      );
 
       return res.status(response.status).json({
-        error: data.error || data.message || "Video generation failed."
+        error:
+          data.error ||
+          data.message ||
+          "Runway video generation failed."
       });
     }
 
@@ -96,16 +106,14 @@ export default async function handler(req, res) {
       success: true,
       projectId: data.id,
       status: data.status,
-      credits: data.credits,
-      message: "Your video generation has started!"
+      message: "Your animated video generation has started!"
     });
 
   } catch (error) {
-    console.error("VYRO generation error:", error);
+    console.error("VYRO Runway generation error:", error);
 
     return res.status(500).json({
       error: "Something went wrong while creating your video."
     });
   }
 }
-
