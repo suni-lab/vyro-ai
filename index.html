@@ -94,16 +94,12 @@ main{padding:15px 12px}
   <div class="panel">
     <div id="signedOut">
       <p>Create an account or log in to VYRO AI.</p>
-
       <label for="fullName">Your name (for registration)</label>
       <input id="fullName" type="text" placeholder="Your name">
-
       <label for="authEmail">Email address</label>
       <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
-
       <label for="authPassword">Password</label>
       <input id="authPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password">
-
       <button class="primary" onclick="signUp()">Create account</button>
       <button class="secondary primary" onclick="signIn()">Log in</button>
       <button class="secondary primary" onclick="resetPassword()">Forgot password?</button>
@@ -249,7 +245,7 @@ main{padding:15px 12px}
         <li>VYRO Trends access</li>
         <li>20-second maximum video duration</li>
         <li>5 proposed generations monthly</li>
-        <li>Saved project history on this device</li>
+        <li>Cloud-saved project history</li>
       </ul>
       <button class="secondary" style="width:100%" onclick="selectPlan('Free')">Choose Free</button>
     </div>
@@ -275,7 +271,7 @@ main{padding:15px 12px}
 
 <section id="projects" class="section">
   <h2>📁 My projects</h2>
-  <div id="projectList"><p>No projects yet. Start creating!</p></div>
+  <div id="projectList"><p>Log in to see your cloud projects.</p></div>
 </section>
 
 <section class="section panel">
@@ -290,11 +286,9 @@ main{padding:15px 12px}
   Imagine. Create. Inspire.
 </footer>
 
-<!-- Supabase library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-// SUPABASE CONFIGURATION
 const SUPABASE_URL = 'https://otkfeuhnfgdgcbqmnevt.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Pquf_ipjvM4bfaxW9IeDlw_wAtIKr8r';
 
@@ -303,9 +297,21 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
-// AUTHENTICATION
+let currentUser = null;
+let projects = [];
+let cloudLoading = false;
+let loadedUserId = null;
+let plan = localStorage.getItem('vyroPlan') || 'Free';
+
 function showAuthMessage(message, type = '') {
   const box = document.getElementById('authMessage');
+  box.textContent = message;
+  box.className = 'status' + (type ? ' ' + type : '');
+  box.classList.remove('hidden');
+}
+
+function setStatus(message, type = '') {
+  const box = document.getElementById('generationStatus');
   box.textContent = message;
   box.className = 'status' + (type ? ' ' + type : '');
   box.classList.remove('hidden');
@@ -375,10 +381,7 @@ async function signOut() {
 
   if (error) {
     showAuthMessage(error.message, 'error');
-    return;
   }
-
-  showAuthMessage('You have logged out successfully.', 'success');
 }
 
 async function resetPassword() {
@@ -419,6 +422,28 @@ function displayAuth(session) {
   }
 }
 
+async function handleAuthSession(session) {
+  displayAuth(session);
+
+  const nextUser = session && session.user ? session.user : null;
+
+  if (!nextUser) {
+    currentUser = null;
+    projects = [];
+    loadedUserId = null;
+    update();
+    document.getElementById('projectList').innerHTML =
+      '<p>Log in to see your cloud projects.</p>';
+    return;
+  }
+
+  currentUser = nextUser;
+
+  if (loadedUserId !== nextUser.id && !cloudLoading) {
+    await loadCloudProjects();
+  }
+}
+
 async function checkAuth() {
   const { data, error } = await supabaseClient.auth.getSession();
 
@@ -427,43 +452,122 @@ async function checkAuth() {
     return;
   }
 
-  displayAuth(data.session);
+  await handleAuthSession(data.session);
 }
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
-  displayAuth(session);
+  setTimeout(() => {
+    handleAuthSession(session);
+  }, 0);
 });
 
-// EXISTING VYRO AI FEATURES
-const STORAGE_KEY = 'vyroProjects';
-let plan = localStorage.getItem('vyroPlan') || 'Free';
+// CLOUD PROJECT STORAGE
 
-function loadProjects() {
+function mapCloudProject(row) {
+  return {
+    dbId: row.id,
+    userId: row.user_id,
+    prompt: row.prompt || '',
+    style: row.style || '',
+    ratio: row.ratio || '',
+    durationSec: row.duration_sec || 20,
+    projectId: row.project_id || '',
+    status: row.status || 'saved',
+    videoUrl: row.video_url || null,
+    lastError: row.last_error || '',
+    date: row.created_at
+      ? new Date(row.created_at).toLocaleDateString()
+      : '',
+    createdAt: row.created_at || null,
+    month: row.created_at
+      ? row.created_at.slice(0, 7)
+      : ''
+  };
+}
+
+async function loadCloudProjects() {
+  if (!currentUser || cloudLoading) return;
+
+  cloudLoading = true;
+  document.getElementById('projectList').innerHTML =
+    '<p>Loading your cloud projects...</p>';
+
   try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
+    const { data, error } = await supabaseClient
+      .from('projects')
+      .select('*')
+      .eq('user_id', currentUser.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!currentUser) return;
+
+    projects = (data || []).map(mapCloudProject);
+    loadedUserId = currentUser.id;
+    update();
+
+  } catch (error) {
+    document.getElementById('projectList').innerHTML =
+      '<p>Could not load cloud projects: ' + escapeHTML(error.message) + '</p>';
+  } finally {
+    cloudLoading = false;
   }
 }
 
-let projects = loadProjects();
+async function saveCloudProject(project) {
+  if (!currentUser) {
+    throw new Error('Please log in before saving projects.');
+  }
 
-function saveProjects() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-  update();
-}
+  if (project.dbId) {
+    const { error } = await supabaseClient
+      .from('projects')
+      .update({
+        status: project.status,
+        video_url: project.videoUrl,
+        last_error: project.lastError || null
+      })
+      .eq('id', project.dbId)
+      .eq('user_id', currentUser.id);
 
-function setStatus(message, type = '') {
-  const box = document.getElementById('generationStatus');
-  box.textContent = message;
-  box.className = 'status' + (type ? ' ' + type : '');
-  box.classList.remove('hidden');
+    if (error) throw error;
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('projects')
+    .insert({
+      user_id: currentUser.id,
+      prompt: project.prompt,
+      style: project.style,
+      ratio: project.ratio,
+      duration_sec: project.durationSec,
+      project_id: project.projectId,
+      status: project.status,
+      video_url: project.videoUrl,
+      last_error: project.lastError || null
+    })
+    .select('id, created_at')
+    .single();
+
+  if (error) throw error;
+
+  project.dbId = data.id;
+  project.createdAt = data.created_at;
+  project.date = new Date(data.created_at).toLocaleDateString();
+  project.month = data.created_at.slice(0, 7);
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function createVideo() {
+  if (!currentUser) {
+    alert('Please log in before creating a video.');
+    location.hash = 'account';
+    return;
+  }
+
   const prompt = document.getElementById('prompt').value.trim();
   const style = document.getElementById('style').value;
   const ratio = document.getElementById('ratio').value;
@@ -476,7 +580,12 @@ async function createVideo() {
 
   const month = new Date().toISOString().slice(0, 7);
   const limit = plan === 'Free' ? 5 : 50;
-  const used = projects.filter(p => p.month === month).length;
+  const used = projects.filter(p => {
+    const projectMonth = p.createdAt
+      ? p.createdAt.slice(0, 7)
+      : p.month;
+    return projectMonth === month;
+  }).length;
 
   if (used >= limit) {
     alert('Your proposed monthly VYRO plan limit has been reached.');
@@ -522,14 +631,20 @@ async function createVideo() {
       month,
       projectId: data.projectId,
       status: data.status || 'queued',
-      videoUrl: null
+      videoUrl: null,
+      lastError: ''
     };
 
+    setStatus('Video request accepted. Saving your project to the cloud...');
+
+    await saveCloudProject(project);
+
     projects.unshift(project);
-    saveProjects();
+    update();
+
     document.getElementById('prompt').value = '';
 
-    setStatus('Your request was accepted! Vaideo is creating your video. This may take several minutes.');
+    setStatus('Your project is saved! Vaideo is now creating your video.');
 
     for (let attempt = 0; attempt < 60; attempt++) {
       await sleep(15000);
@@ -549,10 +664,11 @@ async function createVideo() {
 
       if (currentStatus === 'completed' || currentStatus === 'complete') {
         project.videoUrl = result.videoUrl || null;
-        saveProjects();
+        await saveCloudProject(project);
+        update();
 
         if (project.videoUrl) {
-          setStatus('🎉 Your video is ready! Open My Projects to play it with sound.', 'success');
+          setStatus('🎉 Your video is ready! It is saved in your cloud projects.', 'success');
         } else {
           setStatus('Video generation completed, but Vaideo did not return a video link.', 'error');
         }
@@ -560,21 +676,34 @@ async function createVideo() {
       }
 
       if (['failed','error','canceled','cancelled'].includes(currentStatus)) {
-        saveProjects();
-        throw new Error(result.error || 'Vaideo could not complete this video.');
+        project.lastError = result.error || 'Vaideo could not complete this video.';
+        await saveCloudProject(project);
+        update();
+        throw new Error(project.lastError);
       }
 
-      saveProjects();
+      await saveCloudProject(project);
+      update();
       setStatus('Rendering your video... Current status: ' + currentStatus);
     }
 
-    setStatus('Your video is still processing. Your project has been saved. Check again later.');
+    setStatus('Your video is still processing. Your project is saved in the cloud.');
 
   } catch (error) {
     if (project) {
       project.lastError = error.message;
-      saveProjects();
+
+      try {
+        if (project.dbId) {
+          await saveCloudProject(project);
+        }
+      } catch (saveError) {
+        console.error('Could not update project:', saveError);
+      }
+
+      update();
     }
+
     setStatus('Generation issue: ' + error.message, 'error');
   } finally {
     button.disabled = false;
@@ -650,8 +779,13 @@ function update() {
 
   const list = document.getElementById('projectList');
 
+  if (!currentUser) {
+    list.innerHTML = '<p>Log in to see your cloud projects.</p>';
+    return;
+  }
+
   if (!projects.length) {
-    list.innerHTML = '<p>No projects yet. Start creating!</p>';
+    list.innerHTML = '<p>No cloud projects yet. Start creating!</p>';
     return;
   }
 
