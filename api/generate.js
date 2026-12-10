@@ -1,6 +1,3 @@
-
-import { Client } from "magic-hour";
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -8,17 +5,27 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!process.env.MAGIC_HOUR_API_KEY) {
+  const apiKey = process.env.VAIDEO_API_KEY;
+
+  if (!apiKey) {
     return res.status(500).json({
-      error: "Magic Hour API key is not configured."
+      error: "Vaideo API key is not configured."
     });
   }
 
   try {
-    const { prompt, aspectRatio = "9:16" } = req.body || {};
+    const {
+      prompt,
+      duration,
+      durationSec,
+      duration_sec,
+      aspectRatio,
+      aspect_ratio,
+      voice,
+      style
+    } = req.body || {};
 
     if (
-      !prompt ||
       typeof prompt !== "string" ||
       prompt.trim().length < 5
     ) {
@@ -27,41 +34,78 @@ export default async function handler(req, res) {
       });
     }
 
-    const allowedRatios = ["9:16", "16:9", "1:1"];
+    const videoDuration = Number(
+      durationSec || duration_sec || duration || 20
+    );
 
-    if (!allowedRatios.includes(aspectRatio)) {
+    if (
+      !Number.isInteger(videoDuration) ||
+      videoDuration < 6 ||
+      videoDuration > 300
+    ) {
       return res.status(400).json({
-        error: "Invalid aspect ratio."
+        error: "Video duration must be between 6 and 300 seconds."
       });
     }
 
-    const client = new Client({
-      token: process.env.MAGIC_HOUR_API_KEY
-    });
+    const ratio = aspectRatio || aspect_ratio || "9:16";
 
-    const video = await client.v1.textToVideo.create({
-      endSeconds: 5,
-      style: {
-        prompt: prompt.trim()
-      },
-      aspectRatio,
-      model: "ltx-2.5",
-      resolution: "480p",
-      audio: true,
-      name: "VYRO AI Video"
-    });
+    if (!["9:16", "16:9"].includes(ratio)) {
+      return res.status(400).json({
+        error: "Invalid video aspect ratio."
+      });
+    }
+
+    const payload = {
+      prompt: prompt.trim(),
+      duration_sec: videoDuration,
+      aspect_ratio: ratio,
+      language: "en",
+      style: style || "cinematic",
+      subtitles: true,
+      ai_images: false
+    };
+
+    if (voice) {
+      payload.voice = voice;
+    }
+
+    const response = await fetch(
+      "https://app2.vaideo.org/api/v1/videos",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Vaideo API error:", response.status, data);
+
+      return res.status(response.status).json({
+        error: data.error || data.message || "Video generation failed."
+      });
+    }
 
     return res.status(200).json({
       success: true,
-      projectId: video.id,
+      projectId: data.id,
+      status: data.status,
+      credits: data.credits,
       message: "Your video generation has started!"
     });
 
   } catch (error) {
-    console.error("Magic Hour error:", error);
+    console.error("VYRO generation error:", error);
 
     return res.status(500).json({
-      error: "Video generation failed. Please try again."
+      error: "Something went wrong while creating your video."
     });
   }
 }
+
