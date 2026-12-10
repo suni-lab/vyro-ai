@@ -8,65 +8,215 @@
 <meta name="description" content="Create AI videos, explore content ideas and discover trends with VYRO AI.">
 
 <style>
-:root{--bg:#080d1c;--panel:#111c32;--panel2:#0c1426;--border:#273a5d;--blue:#3984ff;--text:#fff;--muted:#aab7d4}
+:root{
+  --bg:#080d1c;
+  --panel:#111c32;
+  --panel2:#0c1426;
+  --border:#273a5d;
+  --blue:#3984ff;
+  --text:#fff;
+  --muted:#aab7d4;
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{position:sticky;top:0;z-index:10;background:var(--panel2);border-bottom:1px solid var(--border);padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px}
-.logo{font-size:25px;font-weight:900;color:var(--blue);letter-spacing:1px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:var(--panel2);
+  border-bottom:1px solid var(--border);
+  padding:15px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+.logo{
+  font-size:25px;
+  font-weight:900;
+  color:var(--blue);
+  letter-spacing:1px;
+}
 nav{display:flex;gap:16px;flex-wrap:wrap}
-nav a{color:#c6d5f4;text-decoration:none;font-size:13px}
+nav a{
+  color:#c6d5f4;
+  text-decoration:none;
+  font-size:13px;
+}
 nav a:hover{color:var(--blue)}
-main{max-width:1100px;margin:auto;padding:20px 16px}
-.hero{text-align:center;padding:65px 10px 45px}
-.hero h1{font-size:clamp(40px,8vw,68px);margin:17px 0}
+main{
+  max-width:1100px;
+  margin:auto;
+  padding:20px 16px;
+}
+.hero{
+  text-align:center;
+  padding:65px 10px 45px;
+}
+.hero h1{
+  font-size:clamp(40px,8vw,68px);
+  margin:17px 0;
+}
 .blue{color:var(--blue)}
 p{color:var(--muted);line-height:1.6}
-.tag{display:inline-block;background:#192d50;color:#86b5ff;border-radius:30px;padding:7px 13px;font-size:11px;font-weight:bold}
-button{border:0;border-radius:10px;padding:13px 17px;background:#2675ff;color:white;font-weight:bold;cursor:pointer}
+.tag{
+  display:inline-block;
+  background:#192d50;
+  color:#86b5ff;
+  border-radius:30px;
+  padding:7px 13px;
+  font-size:11px;
+  font-weight:bold;
+}
+button{
+  border:0;
+  border-radius:10px;
+  padding:13px 17px;
+  background:#2675ff;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
 button:hover{filter:brightness(1.12)}
 button:disabled{opacity:.55;cursor:wait}
-button.secondary{background:#1b2b48;border:1px solid #3b5279}
+button.secondary{
+  background:#1b2b48;
+  border:1px solid #3b5279;
+}
 .primary{width:100%;margin-top:18px}
-.panel,.card,.item,.project{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:19px;margin:14px 0}
+.panel,.card,.item,.project{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:19px;
+  margin:14px 0;
+}
 .section{margin-top:48px;scroll-margin-top:90px}
 h2{font-size:23px}
-label{display:block;margin:17px 0 8px;color:#c6d5f4;font-size:14px}
-input,textarea,select{width:100%;padding:14px;background:#080f20;color:white;border:1px solid #344768;border-radius:10px;font-size:15px}
+label{
+  display:block;
+  margin:17px 0 8px;
+  color:#c6d5f4;
+  font-size:14px;
+}
+input,textarea,select{
+  width:100%;
+  padding:14px;
+  background:#080f20;
+  color:white;
+  border:1px solid #344768;
+  border-radius:10px;
+  font-size:15px;
+}
 textarea{height:115px;resize:vertical}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:13px;
+}
 .item h3{margin-top:8px}
 .item p{font-size:13px}
-.trend-tag{font-size:10px;color:#80b0ff;font-weight:bold}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{background:var(--panel);padding:17px;border-radius:12px;border:1px solid var(--border)}
-.stat strong{display:block;font-size:25px;color:var(--blue);margin-bottom:5px}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
-.price{font-size:35px;font-weight:bold;margin:12px 0}
-.plan ul{padding-left:20px;color:#c6d5f4;line-height:2}
+.trend-tag{
+  font-size:10px;
+  color:#80b0ff;
+  font-weight:bold;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.stat{
+  background:var(--panel);
+  padding:17px;
+  border-radius:12px;
+  border:1px solid var(--border);
+}
+.stat strong{
+  display:block;
+  font-size:25px;
+  color:var(--blue);
+  margin-bottom:5px;
+}
+.plans{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+}
+.price{
+  font-size:35px;
+  font-weight:bold;
+  margin:12px 0;
+}
+.plan ul{
+  padding-left:20px;
+  color:#c6d5f4;
+  line-height:2;
+}
 .pro{border-color:var(--blue)}
-.toggle{display:flex;justify-content:center;gap:10px;margin:20px}
+.toggle{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin:20px;
+}
 .toggle button{background:#1b2b48}
 .toggle .active{background:#2675ff}
 .note{font-size:12px;color:#8194b5}
-.project video{width:100%;max-height:420px;border-radius:10px;background:#000;margin-top:12px}
+.project video{
+  width:100%;
+  max-height:420px;
+  border-radius:10px;
+  background:#000;
+  margin-top:12px;
+}
 .project a{color:#80b0ff}
-.status{background:#0b1730;border:1px solid #34527f;padding:13px;border-radius:10px;margin-top:15px;color:#b9d2ff;line-height:1.5}
-.status.error{border-color:#a84a58;color:#ffb5bd}
-.status.success{border-color:#398c68;color:#9af0c2}
-footer{text-align:center;padding:35px;color:#8295b9;font-size:12px}
+.status{
+  background:#0b1730;
+  border:1px solid #34527f;
+  padding:13px;
+  border-radius:10px;
+  margin-top:15px;
+  color:#b9d2ff;
+  line-height:1.5;
+}
+.status.error{
+  border-color:#a84a58;
+  color:#ffb5bd;
+}
+.status.success{
+  border-color:#398c68;
+  color:#9af0c2;
+}
+footer{
+  text-align:center;
+  padding:35px;
+  color:#8295b9;
+  font-size:12px;
+}
 .hidden{display:none!important}
 @media(max-width:520px){
-header{padding:13px 12px;align-items:flex-start;flex-direction:column}
-nav{gap:13px}
-nav a{font-size:12px}
-main{padding:15px 12px}
-.hero{padding:42px 5px 30px}
+  header{
+    padding:13px 12px;
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  nav{gap:13px}
+  nav a{font-size:12px}
+  main{padding:15px 12px}
+  .hero{padding:42px 5px 30px}
 }
 </style>
 </head>
 
 <body>
+
 <header>
   <div class="logo">VYRO AI</div>
   <nav>
@@ -91,15 +241,20 @@ main{padding:15px 12px}
 <section id="account" class="section">
   <span class="tag">VYRO AI ACCOUNT</span>
   <h2>👤 Your account</h2>
+
   <div class="panel">
     <div id="signedOut">
       <p>Create an account or log in to VYRO AI.</p>
+
       <label for="fullName">Your name (for registration)</label>
       <input id="fullName" type="text" placeholder="Your name">
+
       <label for="authEmail">Email address</label>
       <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+
       <label for="authPassword">Password</label>
       <input id="authPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+
       <button class="primary" onclick="signUp()">Create account</button>
       <button class="secondary primary" onclick="signIn()">Log in</button>
       <button class="secondary primary" onclick="resetPassword()">Forgot password?</button>
@@ -118,14 +273,21 @@ main{padding:15px 12px}
 <section class="panel">
   <h2>📊 Your workspace</h2>
   <div class="stats">
-    <div class="stat"><strong id="projectCount">0</strong>Saved projects</div>
-    <div class="stat"><strong id="planName">Free</strong>Current plan</div>
+    <div class="stat">
+      <strong id="projectCount">0</strong>
+      Saved projects
+    </div>
+    <div class="stat">
+      <strong id="planName">Free</strong>
+      Current plan
+    </div>
   </div>
 </section>
 
 <section id="create" class="section">
   <span class="tag">AI VIDEO GENERATOR</span>
   <h2>🎬 Create your video</h2>
+
   <div class="panel">
     <label for="prompt">Describe your video</label>
     <textarea id="prompt" maxlength="2000" placeholder="A mysterious Roblox player discovers a secret underground city..."></textarea>
@@ -148,15 +310,19 @@ main{padding:15px 12px}
       <option value="16:9">16:9 — YouTube</option>
     </select>
 
-    <div class="status"
-     🎬 Runway generates animated video scenes. Separate narration and music integration is coming.
-      <br>📝 Subtitles are enabled.
+    <div class="status">
+      🎬 Runway generates animated video scenes.
+      <br>🎵 Background music and narration are not integrated yet.
+      <br>📝 Automatic subtitles are not integrated yet.
     </div>
 
-    <p id="durationInfo" class="note">Free plan: videos up to 20 seconds.</p>
+    <p id="durationInfo" class="note">Videos currently support up to 20 seconds.</p>
+
     <button class="primary" id="createButton" onclick="createVideo()">✨ Generate AI video</button>
+
     <div id="generationStatus" class="status hidden" aria-live="polite"></div>
-    <p class="note">Generation uses your Vaideo API credits. Check your available balance before creating a video.</p>
+
+    <p class="note">Generation uses your Runway API credits. Check your available balance before creating a video.</p>
   </div>
 </section>
 
@@ -172,56 +338,77 @@ main{padding:15px 12px}
   </div>
 
   <div class="grid" id="trendGrid">
+
     <div class="item trend" data-name="roblox gaming stories horror">
-      <span class="trend-tag">GAMING</span><h3>🎮 Roblox</h3>
+      <span class="trend-tag">GAMING</span>
+      <h3>🎮 Roblox</h3>
       <p>Scary stories, secrets, challenges, roleplay and gameplay ideas.</p>
       <button onclick="useTrend('A mysterious Roblox player discovers a hidden secret that changes everything.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="gta gaming cars">
-      <span class="trend-tag">GAMING</span><h3>🚗 GTA & Gaming</h3>
+      <span class="trend-tag">GAMING</span>
+      <h3>🚗 GTA & Gaming</h3>
       <p>Gameplay highlights, fictional missions and gaming stories.</p>
       <button onclick="useTrend('A cinematic open-world gaming adventure with exciting missions and dramatic moments.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="minecraft gaming">
-      <span class="trend-tag">GAMING</span><h3>⛏️ Minecraft</h3>
+      <span class="trend-tag">GAMING</span>
+      <h3>⛏️ Minecraft</h3>
       <p>Survival stories, builds, adventures and challenges.</p>
       <button onclick="useTrend('A Minecraft player survives a mysterious world full of unexpected dangers.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="mystery history facts">
-      <span class="trend-tag">EDUCATION</span><h3>🔎 Facts & Mysteries</h3>
+      <span class="trend-tag">EDUCATION</span>
+      <h3>🔎 Facts & Mysteries</h3>
       <p>Unexplained mysteries, discoveries and fascinating facts.</p>
       <button onclick="useTrend('A fascinating cinematic documentary about an unexplained historical mystery.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="technology ai">
-      <span class="trend-tag">TECHNOLOGY</span><h3>🤖 AI & Technology</h3>
+      <span class="trend-tag">TECHNOLOGY</span>
+      <h3>🤖 AI & Technology</h3>
       <p>New inventions, AI tools and technology explained.</p>
       <button onclick="useTrend('A cinematic explainer about how artificial intelligence is changing the world.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="entertainment movies">
-      <span class="trend-tag">ENTERTAINMENT</span><h3>🎬 Entertainment</h3>
+      <span class="trend-tag">ENTERTAINMENT</span>
+      <h3>🎬 Entertainment</h3>
       <p>Movies, entertainment stories and pop culture.</p>
       <button onclick="useTrend('A fast-paced entertainment story with engaging visual scenes.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="memes internet culture">
-      <span class="trend-tag">INTERNET CULTURE</span><h3>😂 Memes & Internet</h3>
+      <span class="trend-tag">INTERNET CULTURE</span>
+      <h3>😂 Memes & Internet</h3>
       <p>Funny situations and relatable internet culture.</p>
       <button onclick="useTrend('A funny relatable internet culture video with energetic scenes.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="sports football">
-      <span class="trend-tag">SPORTS</span><h3>🏆 Sports</h3>
+      <span class="trend-tag">SPORTS</span>
+      <h3>🏆 Sports</h3>
       <p>Sports stories, athlete profiles and memorable moments.</p>
       <button onclick="useTrend('An exciting cinematic sports documentary about an unforgettable sporting moment.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="lifestyle motivation">
-      <span class="trend-tag">LIFESTYLE</span><h3>💡 Motivation</h3>
+      <span class="trend-tag">LIFESTYLE</span>
+      <h3>💡 Motivation</h3>
       <p>Motivational stories and personal development.</p>
       <button onclick="useTrend('An inspiring cinematic story about overcoming challenges and achieving a dream.')">Use idea</button>
     </div>
+
     <div class="item trend" data-name="news current events">
-      <span class="trend-tag">CURRENT EVENTS</span><h3>📰 News & Events</h3>
+      <span class="trend-tag">CURRENT EVENTS</span>
+      <h3>📰 News & Events</h3>
       <p>Ideas for explainers about important current events.</p>
       <button onclick="useTrend('Create a neutral visual explainer about an important current event. Verify facts before publishing.')">Use idea</button>
     </div>
+
   </div>
 </section>
 
@@ -235,6 +422,7 @@ main{padding:15px 12px}
   </div>
 
   <div class="plans">
+
     <div class="card">
       <span class="tag">FREE FOREVER</span>
       <h3>Free</h3>
@@ -243,7 +431,7 @@ main{padding:15px 12px}
       <ul>
         <li>Video creation workspace</li>
         <li>VYRO Trends access</li>
-        <li>20-second maximum video duration</li>
+        <li>Up to 20 seconds per video</li>
         <li>5 proposed generations monthly</li>
         <li>Cloud-saved project history</li>
       </ul>
@@ -257,21 +445,26 @@ main{padding:15px 12px}
       <p>More creative power and flexibility.</p>
       <ul>
         <li>Everything in Free</li>
-        <li>Up to 120-second videos</li>
-        <li>50 proposed generations monthly</li>
+        <li>Premium plan planned features</li>
+        <li>Higher generation limits planned</li>
         <li>VYRO Trends access</li>
-        <li>Premium creative styles</li>
         <li>Advanced editing features planned</li>
       </ul>
       <button class="primary" onclick="upgrade()">Upgrade to Pro</button>
     </div>
+
   </div>
-  <p class="note" style="text-align:center">Payments and secure account-based plan limits are not connected yet. Plan selection is currently stored on this device.</p>
+
+  <p class="note" style="text-align:center">
+    Payments and secure account-based plan limits are not connected yet. Pro upgrades are not available for purchase yet.
+  </p>
 </section>
 
 <section id="projects" class="section">
   <h2>📁 My projects</h2>
-  <div id="projectList"><p>Log in to see your cloud projects.</p></div>
+  <div id="projectList">
+    <p>Log in to see your cloud projects.</p>
+  </div>
 </section>
 
 <section class="section panel">
@@ -323,7 +516,10 @@ async function signUp() {
   const password = document.getElementById('authPassword').value;
 
   if (!name || !email || password.length < 6) {
-    showAuthMessage('Enter your name, a valid email and a password with at least 6 characters.', 'error');
+    showAuthMessage(
+      'Enter your name, a valid email and a password with at least 6 characters.',
+      'error'
+    );
     return;
   }
 
@@ -342,9 +538,15 @@ async function signUp() {
     if (error) throw error;
 
     if (data.session) {
-      showAuthMessage('Account created successfully. You are logged in!', 'success');
+      showAuthMessage(
+        'Account created successfully. You are logged in!',
+        'success'
+      );
     } else {
-      showAuthMessage('Account created! Check your email and click the confirmation link before logging in.', 'success');
+      showAuthMessage(
+        'Account created! Check your email and click the confirmation link before logging in.',
+        'success'
+      );
     }
   } catch (error) {
     showAuthMessage(error.message, 'error');
@@ -395,13 +597,19 @@ async function resetPassword() {
   showAuthMessage('Sending password reset email...');
 
   try {
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://vyro-ai-brown.vercel.app'
-    });
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: 'https://vyro-ai-brown.vercel.app'
+      }
+    );
 
     if (error) throw error;
 
-    showAuthMessage('Password reset link sent. Check your email.', 'success');
+    showAuthMessage(
+      'Password reset link sent. Check your email.',
+      'success'
+    );
   } catch (error) {
     showAuthMessage(error.message, 'error');
   }
@@ -414,10 +622,13 @@ function displayAuth(session) {
   if (session && session.user) {
     signedIn.classList.remove('hidden');
     signedOut.classList.add('hidden');
-    document.getElementById('accountEmail').textContent = session.user.email || '';
+
+    document.getElementById('accountEmail').textContent =
+      session.user.email || '';
   } else {
     signedIn.classList.add('hidden');
     signedOut.classList.remove('hidden');
+
     document.getElementById('accountEmail').textContent = '';
   }
 }
@@ -425,27 +636,35 @@ function displayAuth(session) {
 async function handleAuthSession(session) {
   displayAuth(session);
 
-  const nextUser = session && session.user ? session.user : null;
+  const nextUser = session && session.user
+    ? session.user
+    : null;
 
   if (!nextUser) {
     currentUser = null;
     projects = [];
     loadedUserId = null;
     update();
+
     document.getElementById('projectList').innerHTML =
       '<p>Log in to see your cloud projects.</p>';
+
     return;
   }
 
   currentUser = nextUser;
 
-  if (loadedUserId !== nextUser.id && !cloudLoading) {
+  if (
+    loadedUserId !== nextUser.id &&
+    !cloudLoading
+  ) {
     await loadCloudProjects();
   }
 }
 
 async function checkAuth() {
-  const { data, error } = await supabaseClient.auth.getSession();
+  const { data, error } =
+    await supabaseClient.auth.getSession();
 
   if (error) {
     showAuthMessage(error.message, 'error');
@@ -489,6 +708,7 @@ async function loadCloudProjects() {
   if (!currentUser || cloudLoading) return;
 
   cloudLoading = true;
+
   document.getElementById('projectList').innerHTML =
     '<p>Loading your cloud projects...</p>';
 
@@ -500,16 +720,18 @@ async function loadCloudProjects() {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-
     if (!currentUser) return;
 
     projects = (data || []).map(mapCloudProject);
     loadedUserId = currentUser.id;
+
     update();
 
   } catch (error) {
     document.getElementById('projectList').innerHTML =
-      '<p>Could not load cloud projects: ' + escapeHTML(error.message) + '</p>';
+      '<p>Could not load cloud projects: ' +
+      escapeHTML(error.message) +
+      '</p>';
   } finally {
     cloudLoading = false;
   }
@@ -559,7 +781,10 @@ async function saveCloudProject(project) {
   project.month = data.created_at.slice(0, 7);
 }
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const sleep = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
+
+// RUNWAY VIDEO GENERATION
 
 async function createVideo() {
   if (!currentUser) {
@@ -568,10 +793,17 @@ async function createVideo() {
     return;
   }
 
-  const prompt = document.getElementById('prompt').value.trim();
-  const style = document.getElementById('style').value;
-  const ratio = document.getElementById('ratio').value;
-  const button = document.getElementById('createButton');
+  const prompt =
+    document.getElementById('prompt').value.trim();
+
+  const style =
+    document.getElementById('style').value;
+
+  const ratio =
+    document.getElementById('ratio').value;
+
+  const button =
+    document.getElementById('createButton');
 
   if (prompt.length < 5) {
     alert('Please describe your video in more detail.');
@@ -579,11 +811,14 @@ async function createVideo() {
   }
 
   const month = new Date().toISOString().slice(0, 7);
+
   const limit = plan === 'Free' ? 5 : 50;
+
   const used = projects.filter(p => {
     const projectMonth = p.createdAt
       ? p.createdAt.slice(0, 7)
       : p.month;
+
     return projectMonth === month;
   }).length;
 
@@ -592,24 +827,35 @@ async function createVideo() {
     return;
   }
 
-  const durationSec = plan === 'Free' ? 20 : 120;
+  // Kling 4 Flash currently supports clips up to 20 seconds.
+  const durationSec = 20;
 
-  if (!confirm('Create a ' + durationSec + '-second video using Vaideo credits? Continue?')) {
+  if (!confirm(
+    'Create a ' + durationSec +
+    '-second video using Runway credits? Continue?'
+  )) {
     return;
   }
 
   button.disabled = true;
   button.textContent = 'Starting generation...';
-  setStatus('Sending your video prompt to Vaideo...');
+
+  setStatus('Sending your video prompt to Runway...');
 
   let project = null;
 
   try {
     const response = await fetch('/api/generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify({
-        prompt: prompt + '. Visual direction: ' + style + '. Include suitable background music and narration.',
+        prompt:
+          prompt +
+          '. Visual direction: ' +
+          style +
+          '. Show continuous movement, clear character actions, changing scenes and cinematic camera movement.',
         aspectRatio: ratio,
         durationSec: durationSec,
         style: style
@@ -619,7 +865,9 @@ async function createVideo() {
     const data = await response.json();
 
     if (!response.ok || !data.projectId) {
-      throw new Error(data.error || 'Could not start video generation.');
+      throw new Error(
+        data.error || 'Could not start video generation.'
+      );
     }
 
     project = {
@@ -630,12 +878,14 @@ async function createVideo() {
       date: new Date().toLocaleDateString(),
       month,
       projectId: data.projectId,
-      status: data.status || 'queued',
+      status: String(data.status || 'pending').toLowerCase(),
       videoUrl: null,
       lastError: ''
     };
 
-    setStatus('Video request accepted. Saving your project to the cloud...');
+    setStatus(
+      'Video request accepted. Saving your project to the cloud...'
+    );
 
     await saveCloudProject(project);
 
@@ -644,50 +894,79 @@ async function createVideo() {
 
     document.getElementById('prompt').value = '';
 
-    setStatus('Your project is saved! Vaideo is now creating your video.');
+    setStatus(
+      'Your project is saved! Runway is now creating your video.'
+    );
 
+    // Check generation progress.
     for (let attempt = 0; attempt < 60; attempt++) {
       await sleep(15000);
 
       const statusResponse = await fetch(
-        '/api/status?id=' + encodeURIComponent(project.projectId)
+        '/api/status?id=' +
+        encodeURIComponent(project.projectId)
       );
 
       const result = await statusResponse.json();
 
       if (!statusResponse.ok) {
-        throw new Error(result.error || 'Could not check video progress.');
+        throw new Error(
+          result.error || 'Could not check video progress.'
+        );
       }
 
-      const currentStatus = String(result.status || 'processing').toLowerCase();
+      const currentStatus =
+        String(result.status || 'processing').toLowerCase();
+
       project.status = currentStatus;
 
-      if (currentStatus === 'completed' || currentStatus === 'complete') {
+      // Runway reports successful tasks as SUCCEEDED.
+      if (
+        ['succeeded', 'completed', 'complete'].includes(currentStatus)
+      ) {
         project.videoUrl = result.videoUrl || null;
+
         await saveCloudProject(project);
         update();
 
         if (project.videoUrl) {
-          setStatus('🎉 Your video is ready! It is saved in your cloud projects.', 'success');
+          setStatus(
+            '🎉 Your video is ready! It is saved in your cloud projects.',
+            'success'
+          );
         } else {
-          setStatus('Video generation completed, but Vaideo did not return a video link.', 'error');
+          setStatus(
+            'Video generation completed, but Runway did not return a video link.',
+            'error'
+          );
         }
+
         return;
       }
 
-      if (['failed','error','canceled','cancelled'].includes(currentStatus)) {
-        project.lastError = result.error || 'Vaideo could not complete this video.';
+      if (
+        ['failed', 'error', 'canceled', 'cancelled'].includes(currentStatus)
+      ) {
+        project.lastError =
+          result.error || 'Runway could not complete this video.';
+
         await saveCloudProject(project);
         update();
+
         throw new Error(project.lastError);
       }
 
       await saveCloudProject(project);
       update();
-      setStatus('Rendering your video... Current status: ' + currentStatus);
+
+      setStatus(
+        'Rendering your video... Current status: ' + currentStatus
+      );
     }
 
-    setStatus('Your video is still processing. Your project is saved in the cloud.');
+    setStatus(
+      'Your video is still processing. Your project is saved in the cloud.'
+    );
 
   } catch (error) {
     if (project) {
@@ -704,7 +983,11 @@ async function createVideo() {
       update();
     }
 
-    setStatus('Generation issue: ' + error.message, 'error');
+    setStatus(
+      'Generation issue: ' + error.message,
+      'error'
+    );
+
   } finally {
     button.disabled = false;
     button.textContent = '✨ Generate AI video';
@@ -717,15 +1000,21 @@ function useTrend(prompt) {
 }
 
 function filterTrends() {
-  const query = document.getElementById('trendSearch').value.toLowerCase();
+  const query =
+    document.getElementById('trendSearch').value.toLowerCase();
+
   document.querySelectorAll('.trend').forEach(card => {
-    card.style.display = card.dataset.name.includes(query) ? '' : 'none';
+    card.style.display =
+      card.dataset.name.includes(query) ? '' : 'none';
   });
 }
 
 function billing(type) {
-  document.getElementById('monthly').classList.toggle('active', type === 'monthly');
-  document.getElementById('yearly').classList.toggle('active', type === 'yearly');
+  document.getElementById('monthly')
+    .classList.toggle('active', type === 'monthly');
+
+  document.getElementById('yearly')
+    .classList.toggle('active', type === 'yearly');
 
   document.getElementById('proPrice').innerHTML =
     type === 'monthly'
@@ -735,34 +1024,39 @@ function billing(type) {
 
 function selectPlan(name) {
   plan = name;
-  localStorage.setItem('vyroPlan', plan);
-  update();
 
-  document.getElementById('durationInfo').textContent =
-    'Free plan: videos up to 20 seconds.';
+  localStorage.setItem('vyroPlan', plan);
+
+  update();
 
   alert('Free plan selected.');
 }
 
 function upgrade() {
-  alert('VYRO Pro payments are not connected yet. No payment has been taken.');
+  alert(
+    'VYRO Pro payments are not connected yet. No payment has been taken.'
+  );
 }
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
   }[char]));
 }
 
 function safeVideoUrl(url) {
   if (typeof url !== 'string') return '';
+
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' ? parsed.href : '';
+
+    return parsed.protocol === 'https:'
+      ? parsed.href
+      : '';
   } catch {
     return '';
   }
@@ -773,19 +1067,19 @@ function update() {
   document.getElementById('projectCount').textContent = projects.length;
 
   document.getElementById('durationInfo').textContent =
-    plan === 'Free'
-      ? 'Free plan: videos up to 20 seconds.'
-      : 'Pro plan: videos up to 120 seconds.';
+    'Videos currently support up to 20 seconds per generation.';
 
   const list = document.getElementById('projectList');
 
   if (!currentUser) {
-    list.innerHTML = '<p>Log in to see your cloud projects.</p>';
+    list.innerHTML =
+      '<p>Log in to see your cloud projects.</p>';
     return;
   }
 
   if (!projects.length) {
-    list.innerHTML = '<p>No cloud projects yet. Start creating!</p>';
+    list.innerHTML =
+      '<p>No cloud projects yet. Start creating!</p>';
     return;
   }
 
@@ -795,17 +1089,37 @@ function update() {
     return `
       <div class="project">
         <b>${escapeHTML(p.style || 'AI Video')}</b>
+
         <p>${escapeHTML(p.prompt)}</p>
-        <span class="note">${escapeHTML(p.ratio)} · ${escapeHTML(p.durationSec || '')} seconds · ${escapeHTML(p.date)}</span>
+
+        <span class="note">
+          ${escapeHTML(p.ratio)} ·
+          ${escapeHTML(p.durationSec || '')} seconds ·
+          ${escapeHTML(p.date)}
+        </span>
+
         <p>Status: ${escapeHTML(p.status || 'Saved')}</p>
+
         ${url ? `
           <video controls playsinline preload="metadata">
             <source src="${escapeHTML(url)}" type="video/mp4">
             Your browser does not support video playback.
           </video>
-          <p><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Open or download video</a></p>
+
+          <p>
+            <a href="${escapeHTML(url)}"
+               target="_blank"
+               rel="noopener noreferrer">
+              Open or download video
+            </a>
+          </p>
         ` : ''}
-        ${p.lastError ? `<p class="note">Last issue: ${escapeHTML(p.lastError)}</p>` : ''}
+
+        ${p.lastError ? `
+          <p class="note">
+            Last issue: ${escapeHTML(p.lastError)}
+          </p>
+        ` : ''}
       </div>
     `;
   }).join('');
@@ -814,5 +1128,6 @@ function update() {
 update();
 checkAuth();
 </script>
+
 </body>
 </html>
