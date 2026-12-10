@@ -1,10 +1,6 @@
 
 import { Client } from "magic-hour";
 
-const client = new Client({
-  token: process.env.MAGIC_HOUR_API_KEY
-});
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -12,20 +8,36 @@ export default async function handler(req, res) {
     });
   }
 
+  if (!process.env.MAGIC_HOUR_API_KEY) {
+    return res.status(500).json({
+      error: "Magic Hour API key is not configured."
+    });
+  }
+
   try {
     const { prompt, aspectRatio = "9:16" } = req.body || {};
 
-    if (!prompt || typeof prompt !== "string" || prompt.trim().length < 5) {
+    if (
+      !prompt ||
+      typeof prompt !== "string" ||
+      prompt.trim().length < 5
+    ) {
       return res.status(400).json({
         error: "Please enter a longer video prompt."
       });
     }
 
-    if (!process.env.MAGIC_HOUR_API_KEY) {
-      return res.status(500).json({
-        error: "Magic Hour API key is not configured."
+    const allowedRatios = ["9:16", "16:9", "1:1"];
+
+    if (!allowedRatios.includes(aspectRatio)) {
+      return res.status(400).json({
+        error: "Invalid aspect ratio."
       });
     }
+
+    const client = new Client({
+      token: process.env.MAGIC_HOUR_API_KEY
+    });
 
     const video = await client.v1.textToVideo.create({
       endSeconds: 5,
@@ -35,7 +47,7 @@ export default async function handler(req, res) {
       aspectRatio,
       model: "ltx-2.5",
       resolution: "480p",
-      audio: false,
+      audio: true,
       name: "VYRO AI Video"
     });
 
