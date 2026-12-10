@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,15 +7,7 @@
 <title>VYRO AI — Imagine. Create. Inspire.</title>
 <meta name="description" content="Create AI videos, explore content ideas and discover trends with VYRO AI.">
 <style>
-:root {
-  --bg:#080d1c;
-  --panel:#111c32;
-  --panel2:#0c1426;
-  --border:#273a5d;
-  --blue:#3984ff;
-  --text:#fff;
-  --muted:#aab7d4;
-}
+:root{--bg:#080d1c;--panel:#111c32;--panel2:#0c1426;--border:#273a5d;--blue:#3984ff;--text:#fff;--muted:#aab7d4}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
@@ -35,13 +26,13 @@ button{border:0;border-radius:10px;padding:13px 17px;background:#2675ff;color:wh
 button:hover{filter:brightness(1.12)}
 button:disabled{opacity:.55;cursor:wait}
 button.secondary{background:#1b2b48;border:1px solid #3b5279}
+.primary{width:100%;margin-top:18px}
 .panel,.card,.item,.project{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:19px;margin:14px 0}
 .section{margin-top:48px;scroll-margin-top:90px}
 h2{font-size:23px}
 label{display:block;margin:17px 0 8px;color:#c6d5f4;font-size:14px}
 input,textarea,select{width:100%;padding:14px;background:#080f20;color:white;border:1px solid #344768;border-radius:10px;font-size:15px}
 textarea{height:115px;resize:vertical}
-.primary{width:100%;margin-top:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
 .item h3{margin-top:8px}
 .item p{font-size:13px}
@@ -65,11 +56,11 @@ textarea{height:115px;resize:vertical}
 footer{text-align:center;padding:35px;color:#8295b9;font-size:12px}
 .hidden{display:none!important}
 @media(max-width:520px){
- header{padding:13px 12px;align-items:flex-start;flex-direction:column}
- nav{gap:13px}
- nav a{font-size:12px}
- main{padding:15px 12px}
- .hero{padding:42px 5px 30px}
+header{padding:13px 12px;align-items:flex-start;flex-direction:column}
+nav{gap:13px}
+nav a{font-size:12px}
+main{padding:15px 12px}
+.hero{padding:42px 5px 30px}
 }
 </style>
 </head>
@@ -112,27 +103,32 @@ footer{text-align:center;padding:35px;color:#8295b9;font-size:12px}
 
     <label for="style">Video style</label>
     <select id="style">
-      <option>Cinematic</option>
-      <option>Documentary</option>
-      <option>Realistic</option>
-      <option>Anime</option>
-      <option>Horror</option>
-      <option>Gaming</option>
-      <option>Commercial</option>
-      <option>Fantasy</option>
-      <option>Science fiction</option>
+      <option value="cinematic">Cinematic</option>
+      <option value="documentary">Documentary</option>
+      <option value="photo">Realistic</option>
+      <option value="fantasy">Anime / Fantasy</option>
+      <option value="fantasy">Horror / Fantasy</option>
+      <option value="cinematic">Gaming</option>
+      <option value="minimal">Commercial</option>
+      <option value="nature">Nature</option>
     </select>
 
     <label for="ratio">Video format</label>
     <select id="ratio">
       <option value="9:16">9:16 — Shorts / TikTok</option>
       <option value="16:9">16:9 — YouTube</option>
-      <option value="1:1">1:1 — Square</option>
     </select>
+
+    <div class="status">
+      🔊 Background music and narration are requested through Vaideo.
+      <br>📝 Subtitles are enabled.
+    </div>
+
+    <p id="durationInfo" class="note">Free plan: videos up to 20 seconds.</p>
 
     <button class="primary" id="createButton" onclick="createVideo()">✨ Generate AI video</button>
     <div id="generationStatus" class="status hidden" aria-live="polite"></div>
-    <p class="note">Video generation uses Magic Hour credits. A request may take several minutes. Check your Magic Hour balance before generating.</p>
+    <p class="note">Generation uses your Vaideo API credits. Please check your available balance before creating a video.</p>
   </div>
 </section>
 
@@ -144,76 +140,57 @@ footer{text-align:center;padding:35px;color:#8295b9;font-size:12px}
   <div class="panel">
     <label for="trendSearch">Find a topic</label>
     <input id="trendSearch" placeholder="Search Roblox, gaming, mysteries..." oninput="filterTrends()">
-    <p class="note">These are topic suggestions, not live popularity rankings. Live trend discovery will be added separately.</p>
+    <p class="note">These are topic suggestions, not live popularity rankings.</p>
   </div>
 
   <div class="grid" id="trendGrid">
     <div class="item trend" data-name="roblox gaming stories horror">
-      <span class="trend-tag">GAMING</span>
-      <h3>🎮 Roblox</h3>
+      <span class="trend-tag">GAMING</span><h3>🎮 Roblox</h3>
       <p>Scary stories, secrets, challenges, roleplay and gameplay ideas.</p>
       <button onclick="useTrend('A mysterious Roblox player discovers a hidden secret that changes everything.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="gta gaming cars">
-      <span class="trend-tag">GAMING</span>
-      <h3>🚗 GTA & Gaming</h3>
+      <span class="trend-tag">GAMING</span><h3>🚗 GTA & Gaming</h3>
       <p>Gameplay highlights, fictional missions and gaming stories.</p>
       <button onclick="useTrend('A cinematic open-world gaming adventure with exciting missions and dramatic moments.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="minecraft gaming">
-      <span class="trend-tag">GAMING</span>
-      <h3>⛏️ Minecraft</h3>
+      <span class="trend-tag">GAMING</span><h3>⛏️ Minecraft</h3>
       <p>Survival stories, builds, adventures and challenges.</p>
       <button onclick="useTrend('A Minecraft player survives a mysterious world full of unexpected dangers.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="mystery history facts">
-      <span class="trend-tag">EDUCATION</span>
-      <h3>🔎 Facts & Mysteries</h3>
+      <span class="trend-tag">EDUCATION</span><h3>🔎 Facts & Mysteries</h3>
       <p>Unexplained mysteries, discoveries and fascinating facts.</p>
       <button onclick="useTrend('A fascinating cinematic documentary about an unexplained historical mystery.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="technology ai">
-      <span class="trend-tag">TECHNOLOGY</span>
-      <h3>🤖 AI & Technology</h3>
+      <span class="trend-tag">TECHNOLOGY</span><h3>🤖 AI & Technology</h3>
       <p>New inventions, AI tools and technology explained.</p>
       <button onclick="useTrend('A cinematic explainer about how artificial intelligence is changing the world.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="entertainment movies">
-      <span class="trend-tag">ENTERTAINMENT</span>
-      <h3>🎬 Entertainment</h3>
+      <span class="trend-tag">ENTERTAINMENT</span><h3>🎬 Entertainment</h3>
       <p>Movies, entertainment stories and pop culture.</p>
       <button onclick="useTrend('A fast-paced entertainment story with engaging visual scenes.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="memes internet culture">
-      <span class="trend-tag">INTERNET CULTURE</span>
-      <h3>😂 Memes & Internet</h3>
+      <span class="trend-tag">INTERNET CULTURE</span><h3>😂 Memes & Internet</h3>
       <p>Funny situations and relatable internet culture.</p>
       <button onclick="useTrend('A funny relatable internet culture video with energetic scenes.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="sports football">
-      <span class="trend-tag">SPORTS</span>
-      <h3>🏆 Sports</h3>
+      <span class="trend-tag">SPORTS</span><h3>🏆 Sports</h3>
       <p>Sports stories, athlete profiles and memorable moments.</p>
       <button onclick="useTrend('An exciting cinematic sports documentary about an unforgettable sporting moment.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="lifestyle motivation">
-      <span class="trend-tag">LIFESTYLE</span>
-      <h3>💡 Motivation</h3>
+      <span class="trend-tag">LIFESTYLE</span><h3>💡 Motivation</h3>
       <p>Motivational stories and personal development.</p>
       <button onclick="useTrend('An inspiring cinematic story about overcoming challenges and achieving a dream.')">Use idea</button>
     </div>
-
     <div class="item trend" data-name="news current events">
-      <span class="trend-tag">CURRENT EVENTS</span>
-      <h3>📰 News & Events</h3>
+      <span class="trend-tag">CURRENT EVENTS</span><h3>📰 News & Events</h3>
       <p>Ideas for explainers about important current events.</p>
       <button onclick="useTrend('Create a neutral visual explainer about an important current event. Verify facts before publishing.')">Use idea</button>
     </div>
@@ -238,9 +215,8 @@ footer{text-align:center;padding:35px;color:#8295b9;font-size:12px}
       <ul>
         <li>Video creation workspace</li>
         <li>VYRO Trends access</li>
-        <li>Basic creative styles</li>
+        <li>20-second maximum video duration</li>
         <li>5 proposed generations monthly</li>
-        <li>480p generation through current starter setup</li>
         <li>Saved project history on this device</li>
       </ul>
       <button class="secondary" style="width:100%" onclick="selectPlan('Free')">Choose Free</button>
@@ -253,17 +229,16 @@ footer{text-align:center;padding:35px;color:#8295b9;font-size:12px}
       <p>More creative power and flexibility.</p>
       <ul>
         <li>Everything in Free</li>
+        <li>Up to 120-second videos</li>
         <li>50 proposed generations monthly</li>
         <li>VYRO Trends access</li>
         <li>Premium creative styles</li>
-        <li>Higher resolutions when supported</li>
         <li>Advanced editing features planned</li>
-        <li>Priority generation planned</li>
       </ul>
       <button class="primary" onclick="upgrade()">Upgrade to Pro</button>
     </div>
   </div>
-  <p class="note" style="text-align:center">Pro billing and generation limits are not yet connected to verified accounts or payments. Magic Hour credit charges are separate from VYRO plan pricing.</p>
+  <p class="note" style="text-align:center">Pro payments and secure account-based limits are not connected yet. Plan selection is currently stored on this device.</p>
 </section>
 
 <section id="projects" class="section">
@@ -274,7 +249,7 @@ footer{text-align:center;padding:35px;color:#8295b9;font-size:12px}
 <section class="section panel">
   <h2>👑 Owner access</h2>
   <p>The VYRO AI owner account is intended to have both Free and Pro features without payment.</p>
-  <p class="note">Secure owner login and permissions are not configured yet. This public prototype does not grant owner privileges.</p>
+  <p class="note">Secure owner login and permissions are not configured yet.</p>
 </section>
 
 </main>
@@ -333,13 +308,17 @@ async function createVideo() {
     return;
   }
 
-  if (!confirm('This request uses Magic Hour credits. Continue with video generation?')) {
+  const durationSec = plan === 'Free' ? 20 : 120;
+
+  if (!confirm(
+    'Create a ' + durationSec + '-second video using Vaideo credits? Continue?'
+  )) {
     return;
   }
 
   button.disabled = true;
   button.textContent = 'Starting generation...';
-  setStatus('Sending your video prompt to Magic Hour...');
+  setStatus('Sending your video prompt to Vaideo...');
 
   let project = null;
 
@@ -348,8 +327,10 @@ async function createVideo() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        prompt: prompt + '. Visual direction: ' + style + '.',
-        aspectRatio: ratio
+        prompt: prompt + '. Visual direction: ' + style + '. Include suitable background music and narration.',
+        aspectRatio: ratio,
+        durationSec: durationSec,
+        style: style
       })
     });
 
@@ -363,10 +344,11 @@ async function createVideo() {
       prompt,
       style,
       ratio,
+      durationSec,
       date: new Date().toLocaleDateString(),
       month,
       projectId: data.projectId,
-      status: 'processing',
+      status: data.status || 'queued',
       videoUrl: null
     };
 
@@ -374,10 +356,10 @@ async function createVideo() {
     saveProjects();
     document.getElementById('prompt').value = '';
 
-    setStatus('Your request was accepted! Video rendering has started. This can take several minutes.');
+    setStatus('Your request was accepted! Vaideo is creating your video. This may take several minutes.');
 
     for (let attempt = 0; attempt < 60; attempt++) {
-      await sleep(10000);
+      await sleep(15000);
 
       const statusResponse = await fetch(
         '/api/status?id=' + encodeURIComponent(project.projectId)
@@ -389,30 +371,36 @@ async function createVideo() {
         throw new Error(result.error || 'Could not check video progress.');
       }
 
-      project.status = result.status || 'processing';
+      const currentStatus = String(result.status || 'processing').toLowerCase();
+      project.status = currentStatus;
 
-      if (result.status === 'complete') {
+      if (currentStatus === 'completed' || currentStatus === 'complete') {
         project.videoUrl = result.videoUrl || null;
         saveProjects();
 
         if (project.videoUrl) {
-          setStatus('🎉 Your video is ready! Find it under My Projects.', 'success');
+          setStatus('🎉 Your video is ready! Open My Projects to play it with sound.', 'success');
         } else {
-          setStatus('Video generation completed, but no download link was returned. Refresh the project status later.');
+          setStatus('Video generation completed, but Vaideo did not return a video link.', 'error');
         }
         return;
       }
 
-      if (result.status === 'error' || result.status === 'canceled') {
+      if (
+        currentStatus === 'failed' ||
+        currentStatus === 'error' ||
+        currentStatus === 'canceled' ||
+        currentStatus === 'cancelled'
+      ) {
         saveProjects();
-        throw new Error(result.error || 'Magic Hour could not complete this video.');
+        throw new Error(result.error || 'Vaideo could not complete this video.');
       }
 
       saveProjects();
-      setStatus('Rendering your video... Current status: ' + project.status);
+      setStatus('Rendering your video... Current status: ' + currentStatus);
     }
 
-    setStatus('Your video is still rendering. Your project has been saved. You can check My Projects again later.');
+    setStatus('Your video is still processing. Your project has been saved. Check again later.');
 
   } catch (error) {
     if (project) {
@@ -452,6 +440,8 @@ function selectPlan(name) {
   plan = name;
   localStorage.setItem('vyroPlan', plan);
   update();
+  document.getElementById('durationInfo').textContent =
+    'Free plan: videos up to 20 seconds.';
   alert('Free plan selected.');
 }
 
@@ -483,6 +473,11 @@ function update() {
   document.getElementById('planName').textContent = plan;
   document.getElementById('projectCount').textContent = projects.length;
 
+  document.getElementById('durationInfo').textContent =
+    plan === 'Free'
+      ? 'Free plan: videos up to 20 seconds.'
+      : 'Pro plan: videos up to 120 seconds.';
+
   const list = document.getElementById('projectList');
 
   if (!projects.length) {
@@ -490,18 +485,19 @@ function update() {
     return;
   }
 
-  list.innerHTML = projects.map((p, index) => {
+  list.innerHTML = projects.map(p => {
     const url = safeVideoUrl(p.videoUrl);
 
     return `
       <div class="project">
         <b>${escapeHTML(p.style || 'AI Video')}</b>
         <p>${escapeHTML(p.prompt)}</p>
-        <span class="note">${escapeHTML(p.ratio)} · ${escapeHTML(p.date)}</span>
+        <span class="note">${escapeHTML(p.ratio)} · ${escapeHTML(p.durationSec || '')} seconds · ${escapeHTML(p.date)}</span>
         <p>Status: ${escapeHTML(p.status || 'Saved')}</p>
         ${url ? `
           <video controls playsinline preload="metadata">
             <source src="${escapeHTML(url)}" type="video/mp4">
+            Your browser does not support video playback.
           </video>
           <p><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Open or download video</a></p>
         ` : ''}
