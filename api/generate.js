@@ -1,15 +1,13 @@
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.RUNWAYML_API_SECRET;
+  const apiKey = process.env.AGNES_API_KEY;
 
   if (!apiKey) {
     return res.status(500).json({
-      error: "Runway API key is not configured."
+      error: "Agnes API key is not configured."
     });
   }
 
@@ -23,64 +21,50 @@ export default async function handler(req, res) {
       aspect_ratio
     } = req.body || {};
 
-    if (
-      typeof prompt !== "string" ||
-      prompt.trim().length < 5
-    ) {
+    if (typeof prompt !== "string" || prompt.trim().length < 5) {
       return res.status(400).json({
         error: "Please enter a longer video prompt."
       });
     }
 
-    const videoDuration = Number(
-      durationSec || duration_sec || duration || 20
+    const seconds = Number(
+      durationSec || duration_sec || duration || 8
     );
 
-    if (
-      !Number.isInteger(videoDuration) ||
-      videoDuration < 3 ||
-      videoDuration > 20
-    ) {
+    if (!Number.isInteger(seconds) || seconds < 4 || seconds > 12) {
       return res.status(400).json({
-        error: "Runway Kling 4 Flash supports clips from 3 to 20 seconds."
+        error: "Agnes Flash supports videos from 4 to 12 seconds."
       });
     }
 
-    const requestedRatio =
-      aspectRatio || aspect_ratio || "9:16";
+    const ratio = aspectRatio || aspect_ratio || "9:16";
 
-    const ratioMap = {
-      "9:16": "720:1280",
-      "16:9": "1280:720"
-    };
+    const allowedRatios = [
+      "16:9", "9:16", "1:1",
+      "4:3", "3:4", "21:9"
+    ];
 
-    if (!ratioMap[requestedRatio]) {
+    if (!allowedRatios.includes(ratio)) {
       return res.status(400).json({
         error: "Invalid video aspect ratio."
       });
     }
 
-    const promptText =
-      `${prompt.trim()}. ` +
-      "Create genuine continuous animated video, not a still image or slideshow. " +
-      "Show visible character movement, natural actions, moving environments, " +
-      "and cinematic camera motion. " +
-      "Use synchronized environmental audio, sound effects, and suitable background audio where supported.";
-
     const response = await fetch(
-      "https://api.dev.runwayml.com/v1/text_to_video",
+      "https://apihub.agnes-ai.com/v1/videos",
       {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${apiKey}`,
-          "X-Runway-Version": "2024-11-06",
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: "kling_4_flash",
-          promptText: promptText.slice(0, 1000),
-          duration: videoDuration,
-          ratio: ratioMap[requestedRatio]
+          model: "agnes-video-2.5-flash",
+          prompt: prompt.trim().slice(0, 2000),
+          mode: "text",
+          seconds: String(seconds),
+          size: "720P",
+          aspect_ratio: ratio
         })
       }
     );
@@ -88,29 +72,34 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error(
-        "Runway generation error:",
-        response.status,
-        data
-      );
+      console.error("Agnes generation error:", response.status, data);
 
       return res.status(response.status).json({
-        error:
-          data.error ||
+        error: data.error?.message ||
           data.message ||
-          "Runway video generation failed."
+          "Agnes video generation failed."
+      });
+    }
+
+    const videoId = data.video_id || data.id;
+
+    if (!videoId) {
+      console.error("Agnes response missing video ID:", data);
+
+      return res.status(502).json({
+        error: "Agnes did not return a video ID."
       });
     }
 
     return res.status(200).json({
       success: true,
-      projectId: data.id,
-      status: data.status,
-      message: "Your animated video generation has started!"
+      projectId: videoId,
+      status: data.status || "pending",
+      message: "Your video generation has started!"
     });
 
   } catch (error) {
-    console.error("VYRO Runway generation error:", error);
+    console.error("VYRO Agnes error:", error);
 
     return res.status(500).json({
       error: "Something went wrong while creating your video."
