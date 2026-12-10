@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#080d1c">
 <title>VYRO AI — Imagine. Create. Inspire.</title>
 <meta name="description" content="Create AI videos, explore content ideas and discover trends with VYRO AI.">
+
 <style>
 :root{--bg:#080d1c;--panel:#111c32;--panel2:#0c1426;--border:#273a5d;--blue:#3984ff;--text:#fff;--muted:#aab7d4}
 *{box-sizing:border-box}
@@ -64,12 +65,13 @@ main{padding:15px 12px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
   <div class="logo">VYRO AI</div>
   <nav>
     <a href="#home">Home</a>
+    <a href="#account">Account</a>
     <a href="#create">Create</a>
     <a href="#trends">Trends</a>
     <a href="#plans">Plans</a>
@@ -84,6 +86,37 @@ main{padding:15px 12px}
   <h1>Imagine it.<br><span class="blue">Create it.</span></h1>
   <p>Discover ideas. Create stories. Turn your imagination into videos.</p>
   <button onclick="location.href='#create'">Start creating ✨</button>
+</section>
+
+<section id="account" class="section">
+  <span class="tag">VYRO AI ACCOUNT</span>
+  <h2>👤 Your account</h2>
+  <div class="panel">
+    <div id="signedOut">
+      <p>Create an account or log in to VYRO AI.</p>
+
+      <label for="fullName">Your name (for registration)</label>
+      <input id="fullName" type="text" placeholder="Your name">
+
+      <label for="authEmail">Email address</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+
+      <button class="primary" onclick="signUp()">Create account</button>
+      <button class="secondary primary" onclick="signIn()">Log in</button>
+      <button class="secondary primary" onclick="resetPassword()">Forgot password?</button>
+    </div>
+
+    <div id="signedIn" class="hidden">
+      <p class="status success">You are logged in.</p>
+      <p>Account: <strong id="accountEmail"></strong></p>
+      <button class="secondary" onclick="signOut()">Log out</button>
+    </div>
+
+    <div id="authMessage" class="status hidden" aria-live="polite"></div>
+  </div>
 </section>
 
 <section class="panel">
@@ -107,8 +140,8 @@ main{padding:15px 12px}
       <option value="documentary">Documentary</option>
       <option value="photo">Realistic</option>
       <option value="fantasy">Anime / Fantasy</option>
-      <option value="fantasy">Horror / Fantasy</option>
-      <option value="cinematic">Gaming</option>
+      <option value="horror">Horror / Fantasy</option>
+      <option value="gaming">Gaming</option>
       <option value="minimal">Commercial</option>
       <option value="nature">Nature</option>
     </select>
@@ -125,10 +158,9 @@ main{padding:15px 12px}
     </div>
 
     <p id="durationInfo" class="note">Free plan: videos up to 20 seconds.</p>
-
     <button class="primary" id="createButton" onclick="createVideo()">✨ Generate AI video</button>
     <div id="generationStatus" class="status hidden" aria-live="polite"></div>
-    <p class="note">Generation uses your Vaideo API credits. Please check your available balance before creating a video.</p>
+    <p class="note">Generation uses your Vaideo API credits. Check your available balance before creating a video.</p>
   </div>
 </section>
 
@@ -238,7 +270,7 @@ main{padding:15px 12px}
       <button class="primary" onclick="upgrade()">Upgrade to Pro</button>
     </div>
   </div>
-  <p class="note" style="text-align:center">Pro payments and secure account-based limits are not connected yet. Plan selection is currently stored on this device.</p>
+  <p class="note" style="text-align:center">Payments and secure account-based plan limits are not connected yet. Plan selection is currently stored on this device.</p>
 </section>
 
 <section id="projects" class="section">
@@ -248,8 +280,7 @@ main{padding:15px 12px}
 
 <section class="section panel">
   <h2>👑 Owner access</h2>
-  <p>The VYRO AI owner account is intended to have both Free and Pro features without payment.</p>
-  <p class="note">Secure owner login and permissions are not configured yet.</p>
+  <p>The owner account and Pro permissions still need secure server-side configuration.</p>
 </section>
 
 </main>
@@ -259,7 +290,151 @@ main{padding:15px 12px}
   Imagine. Create. Inspire.
 </footer>
 
+<!-- Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+// SUPABASE CONFIGURATION
+const SUPABASE_URL = 'https://otkfeuhnfgdgcbqmnevt.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Pquf_ipjvM4bfaxW9IeDlw_wAtIKr8r';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+// AUTHENTICATION
+function showAuthMessage(message, type = '') {
+  const box = document.getElementById('authMessage');
+  box.textContent = message;
+  box.className = 'status' + (type ? ' ' + type : '');
+  box.classList.remove('hidden');
+}
+
+async function signUp() {
+  const name = document.getElementById('fullName').value.trim();
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+
+  if (!name || !email || password.length < 6) {
+    showAuthMessage('Enter your name, a valid email and a password with at least 6 characters.', 'error');
+    return;
+  }
+
+  showAuthMessage('Creating your account...');
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: 'https://vyro-ai-brown.vercel.app'
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      showAuthMessage('Account created successfully. You are logged in!', 'success');
+    } else {
+      showAuthMessage('Account created! Check your email and click the confirmation link before logging in.', 'success');
+    }
+  } catch (error) {
+    showAuthMessage(error.message, 'error');
+  }
+}
+
+async function signIn() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+
+  if (!email || !password) {
+    showAuthMessage('Enter your email and password.', 'error');
+    return;
+  }
+
+  showAuthMessage('Logging in...');
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    showAuthMessage('Login successful!', 'success');
+  } catch (error) {
+    showAuthMessage(error.message, 'error');
+  }
+}
+
+async function signOut() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showAuthMessage(error.message, 'error');
+    return;
+  }
+
+  showAuthMessage('You have logged out successfully.', 'success');
+}
+
+async function resetPassword() {
+  const email = document.getElementById('authEmail').value.trim();
+
+  if (!email) {
+    showAuthMessage('Enter your email address first.', 'error');
+    return;
+  }
+
+  showAuthMessage('Sending password reset email...');
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://vyro-ai-brown.vercel.app'
+    });
+
+    if (error) throw error;
+
+    showAuthMessage('Password reset link sent. Check your email.', 'success');
+  } catch (error) {
+    showAuthMessage(error.message, 'error');
+  }
+}
+
+function displayAuth(session) {
+  const signedIn = document.getElementById('signedIn');
+  const signedOut = document.getElementById('signedOut');
+
+  if (session && session.user) {
+    signedIn.classList.remove('hidden');
+    signedOut.classList.add('hidden');
+    document.getElementById('accountEmail').textContent = session.user.email || '';
+  } else {
+    signedIn.classList.add('hidden');
+    signedOut.classList.remove('hidden');
+    document.getElementById('accountEmail').textContent = '';
+  }
+}
+
+async function checkAuth() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showAuthMessage(error.message, 'error');
+    return;
+  }
+
+  displayAuth(data.session);
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  displayAuth(session);
+});
+
+// EXISTING VYRO AI FEATURES
 const STORAGE_KEY = 'vyroProjects';
 let plan = localStorage.getItem('vyroPlan') || 'Free';
 
@@ -310,9 +485,7 @@ async function createVideo() {
 
   const durationSec = plan === 'Free' ? 20 : 120;
 
-  if (!confirm(
-    'Create a ' + durationSec + '-second video using Vaideo credits? Continue?'
-  )) {
+  if (!confirm('Create a ' + durationSec + '-second video using Vaideo credits? Continue?')) {
     return;
   }
 
@@ -386,12 +559,7 @@ async function createVideo() {
         return;
       }
 
-      if (
-        currentStatus === 'failed' ||
-        currentStatus === 'error' ||
-        currentStatus === 'canceled' ||
-        currentStatus === 'cancelled'
-      ) {
+      if (['failed','error','canceled','cancelled'].includes(currentStatus)) {
         saveProjects();
         throw new Error(result.error || 'Vaideo could not complete this video.');
       }
@@ -440,8 +608,10 @@ function selectPlan(name) {
   plan = name;
   localStorage.setItem('vyroPlan', plan);
   update();
+
   document.getElementById('durationInfo').textContent =
     'Free plan: videos up to 20 seconds.';
+
   alert('Free plan selected.');
 }
 
@@ -508,7 +678,7 @@ function update() {
 }
 
 update();
+checkAuth();
 </script>
-
 </body>
 </html>
