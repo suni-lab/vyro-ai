@@ -1,13 +1,16 @@
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
   }
 
-  const apiKey = process.env.AGNES_API_KEY;
+  const apiKey = process.env.VAIDEO_API_KEY;
 
   if (!apiKey) {
     return res.status(500).json({
-      error: "Agnes API key is not configured."
+      error: "Vaideo API key is missing."
     });
   }
 
@@ -28,30 +31,25 @@ export default async function handler(req, res) {
     }
 
     const seconds = Number(
-      durationSec || duration_sec || duration || 8
+      durationSec || duration_sec || duration || 60
     );
 
-    if (!Number.isInteger(seconds) || seconds < 4 || seconds > 12) {
+    if (!Number.isInteger(seconds) || seconds < 6 || seconds > 60) {
       return res.status(400).json({
-        error: "Agnes Flash supports videos from 4 to 12 seconds."
+        error: "The first VYRO test supports 6 to 60 seconds."
       });
     }
 
     const ratio = aspectRatio || aspect_ratio || "9:16";
 
-    const allowedRatios = [
-      "16:9", "9:16", "1:1",
-      "4:3", "3:4", "21:9"
-    ];
-
-    if (!allowedRatios.includes(ratio)) {
+    if (!["9:16", "16:9"].includes(ratio)) {
       return res.status(400).json({
-        error: "Invalid video aspect ratio."
+        error: "Choose 9:16 or 16:9."
       });
     }
 
     const response = await fetch(
-      "https://apihub.agnes-ai.com/v1/videos",
+      "https://app2.vaideo.org/api/v1/videos",
       {
         method: "POST",
         headers: {
@@ -59,12 +57,13 @@ export default async function handler(req, res) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: "agnes-video-2.5-flash",
-          prompt: prompt.trim().slice(0, 2000),
-          mode: "text",
-          seconds: String(seconds),
-          size: "720P",
-          aspect_ratio: ratio
+          prompt: prompt.trim().slice(0, 4000),
+          duration_sec: seconds,
+          aspect_ratio: ratio,
+          language: "en",
+          style: "documentary",
+          subtitles: true,
+          ai_images: false
         })
       }
     );
@@ -72,34 +71,32 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Agnes generation error:", response.status, data);
+      console.error("Vaideo generation error:", response.status, data);
 
       return res.status(response.status).json({
-        error: data.error?.message ||
+        error:
+          data.error?.message ||
           data.message ||
-          "Agnes video generation failed."
+          "Vaideo could not start your video."
       });
     }
 
-    const videoId = data.video_id || data.id;
-
-    if (!videoId) {
-      console.error("Agnes response missing video ID:", data);
-
+    if (!data.id) {
       return res.status(502).json({
-        error: "Agnes did not return a video ID."
+        error: "Vaideo did not return a video ID."
       });
     }
 
     return res.status(200).json({
       success: true,
-      projectId: videoId,
-      status: data.status || "pending",
-      message: "Your video generation has started!"
+      projectId: data.id,
+      status: data.status || "queued",
+      credits: data.credits || 1,
+      message: "Your video is being created!"
     });
 
   } catch (error) {
-    console.error("VYRO Agnes error:", error);
+    console.error("VYRO Vaideo error:", error);
 
     return res.status(500).json({
       error: "Something went wrong while creating your video."
