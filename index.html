@@ -264,10 +264,8 @@ nav a{font-size:11px}
 <footer>
 VYRO AI © 2026<br>Imagine. Create. Inspire.
 </footer>
-
 <script>
 let plan=localStorage.getItem('vyroPlan')||'Free';
-let projects=JSON.parse(localStorage.getItem('vyroProjects')||'[]');
 
 function createProject(){
 const prompt=document.getElementById('prompt').value.trim();
